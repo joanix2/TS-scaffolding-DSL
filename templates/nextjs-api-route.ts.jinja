@@ -1,0 +1,125 @@
+{#
+Template pour générer une API route Next.js CRUD
+#}
+import { NextRequest, NextResponse } from 'next/server';
+
+// Types
+interface {{ model.name }} {
+{% for field in model.fields -%}
+  {{ field.name }}: {{ field.type }};
+{% endfor %}
+}
+
+interface {{ model.name }}CreateRequest {
+{% for field in model.fields -%}
+{%- if field.name != 'id' %}
+  {{ field.name }}: {{ field.type }};
+{%- endif %}
+{% endfor %}
+}
+
+interface {{ model.name }}UpdateRequest {
+{% for field in model.fields -%}
+{%- if field.name != 'id' %}
+  {{ field.name }}?: {{ field.type }};
+{%- endif %}
+{% endfor %}
+}
+
+// Simulation d'une base de données en mémoire
+let {{ model.name.lower() }}s: {{ model.name }}[] = [];
+let nextId = 1;
+
+// GET /api/{{ model.name.lower() }}s - Lister tous les {{ model.name.lower() }}s
+export async function GET() {
+  return NextResponse.json({ 
+    success: true, 
+    data: {{ model.name.lower() }}s 
+  });
+}
+
+// POST /api/{{ model.name.lower() }}s - Créer un {{ model.name.lower() }}
+export async function POST(request: NextRequest) {
+  try {
+    const body: {{ model.name }}CreateRequest = await request.json();
+    
+    const new{{ model.name }}: {{ model.name }} = {
+      id: nextId++,
+      ...body
+    };
+    
+    {{ model.name.lower() }}s.push(new{{ model.name }});
+    
+    return NextResponse.json({ 
+      success: true, 
+      data: new{{ model.name }} 
+    }, { status: 201 });
+    
+  } catch (error) {
+    return NextResponse.json({ 
+      success: false, 
+      error: 'Invalid request body' 
+    }, { status: 400 });
+  }
+}
+
+// PUT /api/{{ model.name.lower() }}s/[id] - Mettre à jour un {{ model.name.lower() }}
+export async function PUT(request: NextRequest) {
+  try {
+    const url = new URL(request.url);
+    const id = parseInt(url.pathname.split('/').pop() || '0');
+    const body: {{ model.name }}UpdateRequest = await request.json();
+    
+    const index = {{ model.name.lower() }}s.findIndex(item => item.id === id);
+    
+    if (index === -1) {
+      return NextResponse.json({ 
+        success: false, 
+        error: '{{ model.name }} not found' 
+      }, { status: 404 });
+    }
+    
+    {{ model.name.lower() }}s[index] = { ...{{ model.name.lower() }}s[index], ...body };
+    
+    return NextResponse.json({ 
+      success: true, 
+      data: {{ model.name.lower() }}s[index] 
+    });
+    
+  } catch (error) {
+    return NextResponse.json({ 
+      success: false, 
+      error: 'Invalid request' 
+    }, { status: 400 });
+  }
+}
+
+// DELETE /api/{{ model.name.lower() }}s/[id] - Supprimer un {{ model.name.lower() }}
+export async function DELETE(request: NextRequest) {
+  try {
+    const url = new URL(request.url);
+    const id = parseInt(url.pathname.split('/').pop() || '0');
+    
+    const index = {{ model.name.lower() }}s.findIndex(item => item.id === id);
+    
+    if (index === -1) {
+      return NextResponse.json({ 
+        success: false, 
+        error: '{{ model.name }} not found' 
+      }, { status: 404 });
+    }
+    
+    const deleted{{ model.name }} = {{ model.name.lower() }}s.splice(index, 1)[0];
+    
+    return NextResponse.json({ 
+      success: true, 
+      data: deleted{{ model.name }} 
+    });
+    
+  } catch (error) {
+    return NextResponse.json({ 
+      success: false, 
+      error: 'Invalid request' 
+    }, { status: 400 });
+  }
+}

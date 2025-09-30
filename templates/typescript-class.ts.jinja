@@ -1,0 +1,43 @@
+{#
+Template Jinja pour générer une classe TypeScript avec constructeur
+#}
+
+export class {{ model.name }} {
+{% for field in model.fields -%}
+  public {{ field.name }}: {{ field.type }};
+{% endfor %}
+
+  constructor(
+{%- for field in model.fields %}
+    {{ field.name }}: {{ field.type }}{% if not loop.last %},{% endif %}
+{%- endfor %}
+  ) {
+{% for field in model.fields -%}
+    this.{{ field.name }} = {{ field.name }};
+{% endfor %}
+  }
+
+  // Méthode pour convertir en objet plain
+  toObject(): {{ model.name }}Data {
+    return {
+{% for field in model.fields -%}
+      {{ field.name }}: this.{{ field.name }}{% if not loop.last %},{% endif %}
+{% endfor %}
+    };
+  }
+
+  // Méthode statique pour créer depuis un objet
+  static fromObject(data: {{ model.name }}Data): {{ model.name }} {
+    return new {{ model.name }}(
+{% for field in model.fields -%}
+      data.{{ field.name }}{% if not loop.last %},{% endif %}
+{% endfor %}
+    );
+  }
+}
+
+export interface {{ model.name }}Data {
+{% for field in model.fields -%}
+  {{ field.name }}: {{ field.type }};
+{% endfor %}
+}

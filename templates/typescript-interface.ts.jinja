@@ -1,0 +1,10 @@
+{#
+Template Jinja pour générer une interface TypeScript
+Compilation (C) part of the ARC pipeline
+#}
+
+export interface {{ model.name }} {
+{% for field in model.fields -%}
+  {{ field.name }}: {{ field.type }};
+{% endfor %}
+}
